@@ -1,0 +1,42 @@
+# Local development only. Replace all credentials and use managed TLS for deployment.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: majuri
+      POSTGRES_USER: majuri
+      POSTGRES_PASSWORD: majuri_dev_only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U majuri -d majuri"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MAJURI_ENV: development
+      MAJURI_DATABASE_URL: postgresql://majuri:majuri_dev_only@db:5432/majuri
+      MAJURI_MEDIA_DIR: /app/data/media
+      MAJURI_KEY_PATH: /app/data/.data-key
+      MAJURI_PUBLIC_BASE_URL: ${MAJURI_PUBLIC_BASE_URL:-http://127.0.0.1:8000}
+      MAJURI_DATA_KEY: ${MAJURI_DATA_KEY:-}
+      MAJURI_AI_PROVIDER: ${MAJURI_AI_PROVIDER:-local}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      MAJURI_AI_MODEL: ${MAJURI_AI_MODEL:-}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - appdata:/app/data
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz',timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+volumes:
+  pgdata:
+  appdata:

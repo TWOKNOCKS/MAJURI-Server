@@ -18,8 +18,8 @@ class TextCipher:
             key_path.parent.mkdir(parents=True, exist_ok=True)
             # Only development: create once, never rotate a key silently.
             try:
-                with key_path.open("xb") as handle:
-                    os.chmod(key_path, 0o600)
+                fd = os.open(key_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+                with os.fdopen(fd, "wb") as handle:
                     handle.write(Fernet.generate_key())
             except FileExistsError:
                 pass

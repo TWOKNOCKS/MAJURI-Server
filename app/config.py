@@ -14,6 +14,7 @@ class Settings:
     access_ttl_seconds: int = 900
     refresh_ttl_seconds: int = 2_592_000
     upload_limit_bytes: int = 33_554_432
+    media_quota_bytes: int = 268_435_456
     ai_provider: str = "local"
     openai_api_key: str | None = None
     ai_model: str | None = None
@@ -31,6 +32,7 @@ class Settings:
             access_ttl_seconds=int(os.getenv("MAJURI_ACCESS_TTL_SECONDS", "900")),
             refresh_ttl_seconds=int(os.getenv("MAJURI_REFRESH_TTL_SECONDS", "2592000")),
             upload_limit_bytes=int(os.getenv("MAJURI_UPLOAD_LIMIT_BYTES", "33554432")),
+            media_quota_bytes=int(os.getenv("MAJURI_MEDIA_QUOTA_BYTES", "268435456")),
             ai_provider=os.getenv("MAJURI_AI_PROVIDER", "local"),
             openai_api_key=os.getenv("OPENAI_API_KEY") or None,
             ai_model=os.getenv("MAJURI_AI_MODEL") or None,
@@ -47,6 +49,8 @@ class Settings:
             raise ValueError("Invalid refresh token lifetime")
         if not (1024 <= self.upload_limit_bytes <= 128 * 1024 * 1024):
             raise ValueError("Invalid upload limit")
+        if not self.upload_limit_bytes <= self.media_quota_bytes <= 2 * 1024**3:
+            raise ValueError("Invalid media quota")
         url = urlparse(self.public_base_url)
         if url.scheme not in {"http", "https"} or not url.netloc or url.path not in {"", "/"} or url.query or url.fragment or url.username or url.password:
             raise ValueError("Public base URL must be an HTTP(S) origin")

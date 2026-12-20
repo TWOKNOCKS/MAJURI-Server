@@ -62,6 +62,12 @@ async def upload(request:Request,user:User,format:Literal["audio","video"]):
             fail(415,"invalid_media","올바른 음성 또는 영상 파일이 아니에요.")
         part.replace(final)
         with rt.db.transaction(write=True) as db:
+            # Lock account row to serialize the quota check in PostgreSQL.
+            if db.postgres:
+                if db.one("SELECT id FROM users WHERE id=? FOR UPDATE",(user.id,)) is None: not_found()
+            used=db.one("SELECT COALESCE(SUM(size_bytes),0) AS total FROM media WHERE user_id=?",(user.id,))["total"]
+            if int(used)+size>rt.settings.media_quota_bytes:
+                fail(413,"media_quota","개인 미디어 저장 한도를 초과했어요.")
             db.execute("INSERT INTO media(id,user_id,file_name,format,content_type,size_bytes,created_at) VALUES (?,?,?,?,?,?,?)",
                 (mid,user.id,name,format,ct,size,timestamp()))
             result=out(owned(db,user.id,mid))
