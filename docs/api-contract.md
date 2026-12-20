@@ -120,8 +120,8 @@ Content-Type: audio/mp4, audio/x-m4a, video/quicktime, video/mp4. 32 MiB 기본 
 201: id, url, expires_at. 공유 링크는 발급시에만 반환. 만료 1~168시간. 링크 보유자는 그 편지만 열 수 있고 계정/다른 기록에 접근할 수 없다. 공유 UI에서 비밀 링크임을 명시하고 외부 전송은 사용자가 선택한다.
 
 ### 휴식 / 기록 / 삭제
-`POST /v1/rests` {client_id,local_date,duration_seconds:60}. 
-`GET /v1/records?from_date=2026-12-01&to_date=2026-12-31&limit=50&offset=0` 
+`POST /v1/rests` {client_id,local_date,duration_seconds:60}.
+`GET /v1/records?from_date=2026-12-01&to_date=2026-12-31&limit=50&offset=0`
 kind: mood, conversation, practice, letter, rest. 본문은 별도 상세 API에서 조회.
 `DELETE /v1/me/records` 또는 `DELETE /v1/me` body:
 ```json

@@ -12,7 +12,7 @@ def run(rt:Runtime):
         db.execute("DELETE FROM sessions WHERE refresh_expires_at<=?",(current,))
         db.execute("DELETE FROM shares WHERE expires_at<=?",(current,))
         # Unattached old uploads; no attached drafts or saved letters are removed.
-        rows=db.all("""SELECT m.id,m.file_name FROM media m WHERE m.created_at<? 
+        rows=db.all("""SELECT m.id,m.file_name FROM media m WHERE m.created_at<?
             AND NOT EXISTS(SELECT 1 FROM letters l WHERE l.media_id=m.id) LIMIT 500""",(cutoff,))
         for row in rows:
             if db.postgres:
