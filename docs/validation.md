@@ -20,3 +20,5 @@
 실제 PostgreSQL/Docker 환경이 제공되지 않아 해당 환경 실행은 미검증. CI에서 PostgreSQL 임시 스키마 테스트를 실행하도록 구성했다.
 외부 유료 모델 실제 호출 미실행 (mock transport만 실행).
 MAJURI-iOS 앱 코드·UI 및 실제 기기 연동, 원격 HTTPS 배포는 이번 서버 단계의 범위 외다.
+
+별도로 Uvicorn을 로컬에서 실제 구동하여 HTTP healthz 200, readyz 200, guest 세션 발급 201 응답을 확인했다.
